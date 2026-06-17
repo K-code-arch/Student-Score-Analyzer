@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Score Analyzer</title>
+    
+    <style>
+    *{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#4f46e5,#7c3aed);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:30px;
+}
+
+.container{
+    width:100%;
+    max-width:1000px;
+}
+
+h1{
+    text-align:center;
+    color:white;
+    margin-bottom:25px;
+}
+
+.form-box{
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,.2);
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border:1px solid #ccc;
+    border-radius:8px;
+    font-size:16px;
+}
+
+.score-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.buttons{
+    margin-top:15px;
+    display:flex;
+    gap:10px;
+}
+
+button{
+    flex:1;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#4f46e5;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+    transition:.3s;
+}
+
+button:hover{
+    transform:translateY(-2px);
+}
+
+.clear{
+    background:#ef4444;
+}
+
+#result{
+    margin-top:20px;
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,.2);
+}
+
+.table-box{
+    margin-top:20px;
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    overflow:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+
+th{
+    background:#4f46e5;
+    color:white;
+}
+
+th,td{
+    padding:12px;
+    border:1px solid #ddd;
+    text-align:center;
+}
+
+.pass{
+    color:green;
+    font-weight:bold;
+}
+
+.fail{
+    color:red;
+    font-weight:bold;
+}
+
+#studentCount{
+    margin-top:15px;
+    color:#4f46e5;
+}
+
+@media(max-width:700px){
+    .score-grid{
+        grid-template-columns:1fr;
+    }
+
+    .buttons{
+        flex-direction:column;
+    }
+}
+    </style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🎓 Student Grade Analyzer</h1>
+
+    <div class="form-box">
+
+        <input type="text" id="studentName" placeholder="Enter Student Name">
+
+        <div class="score-grid">
+            <input type="number" id="score1" placeholder="Subject 1 Score">
+            <input type="number" id="score2" placeholder="Subject 2 Score">
+            <input type="number" id="score3" placeholder="Subject 3 Score">
+            <input type="number" id="score4" placeholder="Subject 4 Score">
+            <input type="number" id="score5" placeholder="Subject 5 Score">
+        </div>
+
+        <div class="buttons">
+            <button onclick="analyzeResult()">Analyze Result</button>
+            <button class="clear" onclick="clearForm()">Clear Form</button>
+        </div>
+
+    </div>
+
+    <div id="result"></div>
+
+    <div class="table-box">
+        <h2>Student Records</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Total</th>
+                    <th>Average</th>
+                    <th>Grade</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="recordTable"></tbody>
+        </table>
+
+        <h3 id="studentCount">Total Students Recorded: 0</h3>
+    </div>
+
+</div>
+   
+</body>
+
+<script>
+let studentRecords = [];
+
+function getScores() {
+    return [
+        Number(document.getElementById("score1").value),
+        Number(document.getElementById("score2").value),
+        Number(document.getElementById("score3").value),
+        Number(document.getElementById("score4").value),
+        Number(document.getElementById("score5").value)
+    ];
+}
+
+function calculateTotal(scores) {
+    let total = 0;
+
+    for (let i = 0; i < scores.length; i++) {
+        total += scores[i];
+    }
+
+    return total;
+}
+
+function calculateAverage(total) {
+    return total / 5;
+}
+
+function determineGrade(avg) {
+    if (avg >= 70) {
+        return "A";
+    }
+    else if (avg >= 60) {
+        return "B";
+    }
+    else if (avg >= 50) {
+        return "C";
+    }
+    else if (avg >= 40) {
+        return "D";
+    }
+    else {
+        return "F";
+    }
+}
+
+function determineStatus(avg) {
+    if (avg >= 50) {
+        return "Pass";
+    } else {
+        return "Fail";
+    }
+}
+
+function validateInputs(name, scores) {
+
+    if (name === "") {
+        alert("Enter student name");
+        return false;
+    }
+
+    for(let i = 0; i < scores.length; i++){
+
+        if(scores[i] < 0 || scores[i] > 100){
+            alert("Scores must be between 0 and 100");
+            return false;
+        }
+    }
+
+    return true;
+}
+
+function analyzeResult() {
+
+    let name = document.getElementById("studentName").value;
+
+    let scores = getScores();
+
+    if (!validateInputs(name, scores)) {
+        return;
+    }
+
+    let total = calculateTotal(scores);
+
+    let average = calculateAverage(total);
+
+    let grade = determineGrade(average);
+
+    let status = determineStatus(average);
+
+    studentRecords.push({
+        name,
+        total,
+        average,
+        grade,
+        status
+    });
+
+    document.getElementById("result").innerHTML = `
+        <h2>Student Analysis</h2>
+        <br>
+
+        <p><strong>Name:</strong> ${name}</p>
+        <p><strong>Total:</strong> ${total}</p>
+        <p><strong>Average:</strong> ${average.toFixed(2)}</p>
+        <p><strong>Grade:</strong> ${grade}</p>
+
+        <p>
+            <strong>Status:</strong>
+            <span class="${status === "Pass" ? "pass" : "fail"}">
+            ${status}
+            </span>
+        </p>
+
+        <br>
+
+        <p><strong>typeof Name:</strong> ${typeof name}</p>
+        <p><strong>typeof Average:</strong> ${typeof average}</p>
+    `;
+
+    renderTable();
+
+    if (grade === "A") {
+        alert("🎉 Congratulations! Grade A achieved.");
+    }
+    else if (status === "Fail") {
+        alert("⚠ Warning! Student failed.");
+    }
+}
+
+function renderTable() {
+
+    let table = document.getElementById("recordTable");
+
+    table.innerHTML = "";
+
+    for (let i = 0; i < studentRecords.length; i++) {
+
+        table.innerHTML += `
+        <tr>
+            <td>${studentRecords[i].name}</td>
+            <td>${studentRecords[i].total}</td>
+            <td>${studentRecords[i].average.toFixed(2)}</td>
+            <td>${studentRecords[i].grade}</td>
+            <td>${studentRecords[i].status}</td>
+        </tr>
+        `;
+    }
+
+    document.getElementById(
+        "studentCount"
+    ).textContent =
+    `Total Students Recorded: ${studentRecords.length}`;
+}
+
+function clearForm() {
+
+    document.getElementById("studentName").value = "";
+
+    document.getElementById("score1").value = "";
+    document.getElementById("score2").value = "";
+    document.getElementById("score3").value = "";
+    document.getElementById("score4").value = "";
+    document.getElementById("score5").value = "";
+
+    document.getElementById("result").innerHTML = "";
+}
+</script>
+
+</html>
